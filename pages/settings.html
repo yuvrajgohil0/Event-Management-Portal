@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Settings — EventPro</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div class="logo-icon">🎪</div><div><div class="logo-text">EventPro</div><div class="logo-sub">Management Portal</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="../index.html" class="nav-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+    <a href="events.html" class="nav-item"><i class="fa-solid fa-calendar-star"></i> Events</a>
+    <a href="attendees.html" class="nav-item"><i class="fa-solid fa-users"></i> Attendees</a>
+    <div class="nav-section">Details</div>
+    <a href="speakers.html" class="nav-item"><i class="fa-solid fa-microphone"></i> Speakers</a>
+    <a href="schedule.html" class="nav-item"><i class="fa-solid fa-clock"></i> Schedule</a>
+    <a href="venues.html" class="nav-item"><i class="fa-solid fa-location-dot"></i> Venues</a>
+    <div class="nav-section">System</div>
+    <a href="settings.html" class="nav-item active"><i class="fa-solid fa-gear"></i> Settings</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="sidebar-user"><div class="user-avatar" id="sidebarAvatar">A</div><div><div class="user-name" id="sidebarName">Admin</div><div class="user-role">Event Manager</div></div></div></div>
+</aside>
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="topbar-title">Settings</div>
+    <div class="topbar-right"><button class="btn-icon" onclick="openNotif()"><i class="fa-solid fa-bell"></i><span class="badge-notif" id="notifBadge">3</span></button></div>
+  </header>
+  <main class="content">
+    <h1 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:20px">Portal Settings</h1>
+    <div class="settings-layout">
+      <div class="settings-nav">
+        <button class="settings-nav-item active" onclick="showPanel('profile',this)"><i class="fa-solid fa-user"></i> Profile</button>
+        <button class="settings-nav-item" onclick="showPanel('org',this)"><i class="fa-solid fa-building"></i> Organization</button>
+        <button class="settings-nav-item" onclick="showPanel('notifications',this)"><i class="fa-solid fa-bell"></i> Notifications</button>
+        <button class="settings-nav-item" onclick="showPanel('data',this)"><i class="fa-solid fa-database"></i> Data</button>
+      </div>
+      <div>
+        <div class="settings-panel active" id="panel-profile">
+          <div class="settings-section">
+            <h3>Admin Profile</h3>
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+              <div style="width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:1.4rem;font-weight:800;color:#fff" id="bigAvatar">A</div>
+              <div><div style="font-weight:700;font-family:'Space Grotesk',sans-serif" id="pNameDisplay">Admin</div><div style="font-size:.78rem;color:var(--text2)" id="pEmailDisplay">admin@eventportal.in</div></div>
+            </div>
+            <div class="form-row" style="margin-bottom:12px">
+              <div class="form-group"><label>Full Name</label><input type="text" id="sName"/></div>
+              <div class="form-group"><label>Email</label><input type="email" id="sEmail"/></div>
+            </div>
+            <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+          </div>
+        </div>
+        <div class="settings-panel" id="panel-org">
+          <div class="settings-section">
+            <h3>Organization Info</h3>
+            <div class="form-group" style="margin-bottom:12px"><label>Organization Name</label><input type="text" id="orgName" value="EventPro Management"/></div>
+            <div class="form-group" style="margin-bottom:12px"><label>Website</label><input type="text" placeholder="https://eventpro.in"/></div>
+            <div class="form-row" style="margin-bottom:12px">
+              <div class="form-group"><label>Contact Email</label><input type="email" placeholder="info@eventpro.in"/></div>
+              <div class="form-group"><label>Phone</label><input type="text" placeholder="Contact number"/></div>
+            </div>
+            <button class="btn-primary" onclick="showToast('Organization info saved!')">Save</button>
+          </div>
+        </div>
+        <div class="settings-panel" id="panel-notifications">
+          <div class="settings-section">
+            <h3>Notification Settings</h3>
+            <div class="setting-row"><div><div class="setting-label">New Registration Alert</div><div class="setting-desc">Notify when someone registers</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div><div class="setting-label">Event Reminders</div><div class="setting-desc">24h reminder before event start</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div><div class="setting-label">Venue Booking Alerts</div><div class="setting-desc">Alert on venue status changes</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div><div class="setting-label">Capacity Warnings</div><div class="setting-desc">Alert when event is 90% full</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+        </div>
+        <div class="settings-panel" id="panel-data">
+          <div class="settings-section">
+            <h3>Data Management</h3>
+            <div class="setting-row"><div><div class="setting-label">Export All Data</div><div class="setting-desc">Download events, attendees as JSON</div></div><button class="btn-ghost" onclick="exportData()"><i class="fa-solid fa-download"></i> Export</button></div>
+            <div class="setting-row"><div><div class="setting-label">Reset Demo Data</div><div class="setting-desc">Restore default events and data</div></div><button class="btn-ghost" onclick="resetData()"><i class="fa-solid fa-rotate-left"></i> Reset</button></div>
+            <div class="setting-row"><div><div class="setting-label" style="color:var(--danger)">Clear All Data</div><div class="setting-desc">Permanently delete everything</div></div><button class="btn-danger" onclick="clearAll()"><i class="fa-solid fa-trash"></i> Clear</button></div>
+          </div>
+          <div class="settings-section">
+            <h3>Portal Statistics</h3>
+            <div id="dataStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="notif-panel" id="notifPanel"><div class="notif-header"><h3>Notifications</h3><button onclick="closeNotif()"><i class="fa-solid fa-xmark"></i></button></div><ul class="notif-list" id="notifList"></ul></div>
+<div class="overlay-bg" id="overlayBg" onclick="closeNotif()"></div>
+
+<script src="../js/app.js"></script>
+<script>
+function showPanel(name,btn){
+  document.querySelectorAll('.settings-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.settings-nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');btn.classList.add('active');
+  if(name==='data')renderDataStats();
+}
+function loadProfile(){
+  const s=getSettings();
+  document.getElementById('sName').value=s.name||'';document.getElementById('sEmail').value=s.email||'';
+  document.getElementById('bigAvatar').textContent=(s.name||'A').charAt(0).toUpperCase();
+  document.getElementById('pNameDisplay').textContent=s.name||'Admin';document.getElementById('pEmailDisplay').textContent=s.email||'';
+}
+function saveProfile(){
+  const s=getSettings();s.name=document.getElementById('sName').value.trim()||s.name;s.email=document.getElementById('sEmail').value.trim()||s.email;
+  saveSettings(s);loadProfile();document.getElementById('sidebarName').textContent=s.name;document.getElementById('sidebarAvatar').textContent=s.name.charAt(0).toUpperCase();showToast('Profile saved!');
+}
+function renderDataStats(){
+  const el=document.getElementById('dataStats');if(!el)return;
+  const items=[{l:'Events',n:getEvents().length,c:'#7c3aed'},{l:'Attendees',n:getAttendees().length,c:'#059669'},{l:'Speakers',n:getSpeakers().length,c:'#db2777'},{l:'Venues',n:getVenues().length,c:'#f59e0b'}];
+  el.innerHTML=items.map(i=>`<div style="background:var(--bg);border-radius:10px;padding:14px;text-align:center;border:1px solid var(--border)"><div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:${i.c}">${i.n}</div><div style="font-size:.72rem;color:var(--text2)">${i.l}</div></div>`).join('');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify({events:getEvents(),attendees:getAttendees(),speakers:getSpeakers(),venues:getVenues(),schedule:getSchedule(),exported:new Date().toISOString()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eventpro-export.json';a.click();showToast('Data exported!');
+}
+function resetData(){
+  if(!confirm('Reset to demo data?'))return;
+  ['em_events','em_attendees','em_speakers','em_venues','em_schedule','em_activity','em_notifications'].forEach(k=>localStorage.removeItem(k));
+  initData();showToast('Data reset!','info');renderDataStats();
+}
+function clearAll(){
+  if(!confirm('Delete ALL data permanently?'))return;
+  ['em_events','em_attendees','em_speakers','em_venues','em_schedule','em_activity','em_notifications','em_settings'].forEach(k=>localStorage.removeItem(k));
+  initData();showToast('Cleared','info');renderDataStats();
+}
+document.addEventListener('DOMContentLoaded',loadProfile);
+</script>
+</body>
+</html>

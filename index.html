@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — EventPro</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🎪</div>
+    <div><div class="logo-text">EventPro</div><div class="logo-sub">Management Portal</div></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="index.html" class="nav-item active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+    <a href="pages/events.html" class="nav-item"><i class="fa-solid fa-calendar-star"></i> Events</a>
+    <a href="pages/attendees.html" class="nav-item"><i class="fa-solid fa-users"></i> Attendees</a>
+    <div class="nav-section">Details</div>
+    <a href="pages/speakers.html" class="nav-item"><i class="fa-solid fa-microphone"></i> Speakers</a>
+    <a href="pages/schedule.html" class="nav-item"><i class="fa-solid fa-clock"></i> Schedule</a>
+    <a href="pages/venues.html" class="nav-item"><i class="fa-solid fa-location-dot"></i> Venues</a>
+    <div class="nav-section">System</div>
+    <a href="pages/settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar">A</div>
+      <div><div class="user-name" id="sidebarName">Admin</div><div class="user-role">Event Manager</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="topbar-title">Dashboard Overview</div>
+    <div class="topbar-right">
+      <button class="btn-icon" onclick="openNotif()"><i class="fa-solid fa-bell"></i><span class="badge-notif" id="notifBadge">3</span></button>
+      <button class="btn-primary" onclick="location.href='pages/events.html'"><i class="fa-solid fa-plus"></i> New Event</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card" style="--sc:var(--accent-light)">
+        <div class="stat-icon" style="background:var(--accent-light);color:var(--accent)"><i class="fa-solid fa-calendar-star"></i></div>
+        <div class="stat-info"><div class="stat-number" id="sTotal">0</div><div class="stat-label">Total Events</div><div class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> 3 this month</div></div>
+      </div>
+      <div class="stat-card" style="--sc:var(--success-bg)">
+        <div class="stat-icon" style="background:var(--success-bg);color:var(--success)"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-info"><div class="stat-number" id="sAttendees">0</div><div class="stat-label">Total Registrations</div><div class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> 15% growth</div></div>
+      </div>
+      <div class="stat-card" style="--sc:var(--gold-light)">
+        <div class="stat-icon" style="background:var(--gold-light);color:var(--gold)"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+        <div class="stat-info"><div class="stat-number" id="sRevenue">0</div><div class="stat-label">Revenue</div><div class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> ₹2.1L this month</div></div>
+      </div>
+      <div class="stat-card" style="--sc:var(--pink-light)">
+        <div class="stat-icon" style="background:var(--pink-light);color:var(--pink)"><i class="fa-solid fa-microphone"></i></div>
+        <div class="stat-info"><div class="stat-number" id="sSpeakers">0</div><div class="stat-label">Speakers</div><div class="stat-change up"><i class="fa-solid fa-circle-check"></i> All confirmed</div></div>
+      </div>
+    </div>
+
+    <!-- LIVE + UPCOMING -->
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:20px">
+      <div class="card">
+        <div class="card-header"><h2><i class="fa-solid fa-calendar-days" style="color:var(--accent);margin-right:6px"></i>Upcoming Events</h2><a href="pages/events.html" class="link-btn">View all</a></div>
+        <div id="upcomingEvents" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-header"><h2>🔴 Live Now</h2></div>
+          <div id="liveEvents"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2><i class="fa-solid fa-bolt" style="color:var(--gold);margin-right:6px"></i>Activity Feed</h2></div>
+          <ul id="activityFeed" style="list-style:none;display:flex;flex-direction:column;gap:8px"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENT TYPE BREAKDOWN -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card">
+        <div class="card-header"><h2><i class="fa-solid fa-chart-pie" style="color:var(--accent);margin-right:6px"></i>Events by Type</h2></div>
+        <div id="eventsByType" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2><i class="fa-solid fa-ticket" style="color:var(--gold);margin-right:6px"></i>Recent Registrations</h2><a href="pages/attendees.html" class="link-btn">View all</a></div>
+        <div id="recentRegs" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="notif-panel" id="notifPanel"><div class="notif-header"><h3>Notifications</h3><button onclick="closeNotif()"><i class="fa-solid fa-xmark"></i></button></div><ul class="notif-list" id="notifList"></ul></div>
+<div class="overlay-bg" id="overlayBg" onclick="closeNotif()"></div>
+
+<script src="js/app.js"></script>
+<script>
+function animN(id,target,prefix=''){
+  const el=document.getElementById(id);if(!el)return;
+  let c=0;const step=Math.max(1,Math.ceil(target/25));
+  const iv=setInterval(()=>{c=Math.min(c+step,target);el.textContent=prefix+c.toLocaleString('en-IN');if(c>=target)clearInterval(iv);},40);
+}
+
+function renderDashboard(){
+  const events=getEvents(),attendees=getAttendees(),speakers=getSpeakers();
+  const totalReg=events.reduce((s,e)=>s+Number(e.registered||0),0);
+  const totalRev=events.reduce((s,e)=>s+(Number(e.price||0)*Number(e.registered||0)),0);
+
+  animN('sTotal',events.length);
+  animN('sAttendees',totalReg);
+  animN('sRevenue',Math.round(totalRev/1000),'₹');
+  document.getElementById('sRevenue').textContent='₹'+Math.round(totalRev/1000)+'K';
+  animN('sSpeakers',speakers.length);
+
+  // Upcoming events
+  const upcoming=events.filter(e=>e.status==='upcoming').slice(0,4);
+  document.getElementById('upcomingEvents').innerHTML=upcoming.map(e=>{
+    const venue=getVenueById(e.venue);
+    const pct=Math.round((e.registered/e.capacity)*100);
+    const col=TYPE_COLORS[e.type]||'#7c3aed';
+    return `<div style="display:flex;gap:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="width:42px;height:42px;border-radius:10px;background:${col}22;color:${col};display:grid;place-items:center;font-size:1.2rem;flex-shrink:0">${TYPE_EMOJIS[e.type]||'📅'}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:.85rem">${e.name}</div>
+        <div style="font-size:.72rem;color:var(--text2)"><i class="fa-solid fa-calendar" style="margin-right:3px"></i>${e.date} · <i class="fa-solid fa-clock" style="margin-right:3px"></i>${e.time}</div>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:6px">
+          <div style="flex:1;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${col};border-radius:99px"></div></div>
+          <span style="font-size:.7rem;color:var(--text2);white-space:nowrap">${e.registered}/${e.capacity}</span>
+        </div>
+      </div>
+      <span style="background:${col}22;color:${col};font-size:.65rem;font-weight:800;padding:3px 8px;border-radius:99px;height:fit-content">${e.type}</span>
+    </div>`;}).join('');
+
+  // Live events
+  const live=events.filter(e=>e.status==='ongoing');
+  document.getElementById('liveEvents').innerHTML=live.length?live.map(e=>`
+    <div style="background:linear-gradient(135deg,var(--accent-light),var(--pink-light));border:1px solid ${TYPE_COLORS[e.type]||'var(--accent)'};border-radius:10px;padding:12px;text-align:center">
+      <div style="font-size:1.5rem">${TYPE_EMOJIS[e.type]||'📅'}</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.88rem;margin:4px 0">${e.name}</div>
+      <div style="font-size:.72rem;color:var(--text2)">${e.registered} registered</div>
+      <div style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;background:var(--danger);color:#fff;padding:4px 10px;border-radius:99px;font-size:.7rem;font-weight:700"><span style="width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1s infinite"></span>LIVE</div>
+    </div>`).join(''):'<div style="color:var(--text2);font-size:.82rem;text-align:center;padding:10px">No live events right now</div>';
+
+  // Activity feed
+  document.getElementById('activityFeed').innerHTML=getActivity().slice(0,4).map(a=>`
+    <li style="display:flex;gap:8px;font-size:.79rem;color:var(--text2)">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px"></span>
+      <span>${a.text} <b>· ${a.time}</b></span>
+    </li>`).join('');
+
+  // Events by type
+  const typeCounts={};events.forEach(e=>{typeCounts[e.type]=(typeCounts[e.type]||0)+1;});
+  const maxCount=Math.max(...Object.values(typeCounts));
+  document.getElementById('eventsByType').innerHTML=Object.entries(typeCounts).map(([type,count])=>`
+    <div style="display:flex;align-items:center;gap:10px;font-size:.82rem">
+      <span style="min-width:16px">${TYPE_EMOJIS[type]||'📅'}</span>
+      <span style="min-width:90px;font-weight:600">${type}</span>
+      <div style="flex:1;height:8px;background:var(--bg3);border-radius:99px;overflow:hidden">
+        <div style="height:100%;width:${(count/maxCount)*100}%;background:${TYPE_COLORS[type]||'var(--accent)'};border-radius:99px"></div>
+      </div>
+      <span style="font-weight:800;color:${TYPE_COLORS[type]||'var(--accent)'};min-width:20px">${count}</span>
+    </div>`).join('');
+
+  // Recent registrations
+  const regs=getAttendees().slice(-5).reverse();
+  document.getElementById('recentRegs').innerHTML=regs.map(a=>{
+    const ev=getEventById(a.event);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:var(--bg3)">
+      <div style="width:30px;height:30px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:grid;place-items:center;font-size:.7rem;font-weight:700;flex-shrink:0">${a.name.charAt(0)}</div>
+      <div style="flex:1"><div style="font-size:.82rem;font-weight:700">${a.name}</div><div style="font-size:.7rem;color:var(--text2)">${ev?ev.name:'—'}</div></div>
+      ${sBadge(a.status)}
+    </div>`;}).join('');
+}
+
+document.addEventListener('DOMContentLoaded',renderDashboard);
+</script>
+<style>@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}</style>
+</body>
+</html>

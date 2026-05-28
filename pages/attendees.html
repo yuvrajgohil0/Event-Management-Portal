@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendees — EventPro</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div class="logo-icon">🎪</div><div><div class="logo-text">EventPro</div><div class="logo-sub">Management Portal</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="../index.html" class="nav-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+    <a href="events.html" class="nav-item"><i class="fa-solid fa-calendar-star"></i> Events</a>
+    <a href="attendees.html" class="nav-item active"><i class="fa-solid fa-users"></i> Attendees</a>
+    <div class="nav-section">Details</div>
+    <a href="speakers.html" class="nav-item"><i class="fa-solid fa-microphone"></i> Speakers</a>
+    <a href="schedule.html" class="nav-item"><i class="fa-solid fa-clock"></i> Schedule</a>
+    <a href="venues.html" class="nav-item"><i class="fa-solid fa-location-dot"></i> Venues</a>
+    <div class="nav-section">System</div>
+    <a href="settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="sidebar-user"><div class="user-avatar" id="sidebarAvatar">A</div><div><div class="user-name" id="sidebarName">Admin</div><div class="user-role">Event Manager</div></div></div></div>
+</aside>
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="topbar-title">Attendees</div>
+    <div class="topbar-right">
+      <button class="btn-icon" onclick="openNotif()"><i class="fa-solid fa-bell"></i><span class="badge-notif" id="notifBadge">3</span></button>
+      <button class="btn-primary" onclick="openAtModal()"><i class="fa-solid fa-user-plus"></i> Add Attendee</button>
+    </div>
+  </header>
+  <main class="content">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon" style="background:var(--accent-light);color:var(--accent)"><i class="fa-solid fa-users"></i></div><div class="stat-info"><div class="stat-number" id="saTotal">0</div><div class="stat-label">Total Registrations</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--success-bg);color:var(--success)"><i class="fa-solid fa-user-check"></i></div><div class="stat-info"><div class="stat-number" id="saConfirmed">0</div><div class="stat-label">Confirmed</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--warning-bg);color:var(--warning)"><i class="fa-solid fa-hourglass-half"></i></div><div class="stat-info"><div class="stat-number" id="saPending">0</div><div class="stat-label">Pending</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#f1f5f9;color:#475569"><i class="fa-solid fa-circle-check"></i></div><div class="stat-info"><div class="stat-number" id="saAttended">0</div><div class="stat-label">Attended</div></div></div>
+    </div>
+    <div class="page-header">
+      <div><h1>Attendees</h1><div class="page-subtitle">Manage event registrations</div></div>
+      <div class="filters">
+        <input type="text" class="search-input" placeholder="Search attendee…" oninput="filterAt(this.value)"/>
+        <select class="filter-select" id="faEvent" onchange="filterAt()"><option value="">All Events</option></select>
+        <select class="filter-select" id="faStatus" onchange="filterAt()"><option value="">All Status</option><option value="confirmed">Confirmed</option><option value="pending">Pending</option><option value="attended">Attended</option><option value="cancelled">Cancelled</option></select>
+      </div>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Attendee</th><th>Email</th><th>Phone</th><th>Event</th><th>Ticket</th><th>City</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="atBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="atModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-header-left"><div class="modal-icon"><i class="fa-solid fa-user"></i></div><h3 id="atModalTitle">Add Attendee</h3></div><button class="close-btn" onclick="closeModal('atModal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label>Full Name *</label><input type="text" id="atName" placeholder="Full name"/></div><div class="form-group"><label>Email *</label><input type="email" id="atEmail" placeholder="email@gmail.com"/></div></div>
+      <div class="form-row"><div class="form-group"><label>Phone</label><input type="text" id="atPhone" placeholder="Contact"/></div><div class="form-group"><label>City</label><input type="text" id="atCity" placeholder="City"/></div></div>
+      <div class="form-row"><div class="form-group"><label>Event</label><select id="atEvent"></select></div><div class="form-group"><label>Status</label><select id="atStatus"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="attended">Attended</option><option value="cancelled">Cancelled</option></select></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('atModal')">Cancel</button><button class="btn-primary" onclick="saveAt()">Save</button></div>
+  </div>
+</div>
+<div class="confirm-modal" id="confirmModal"><div class="confirm-box"><div class="c-icon">🗑️</div><h3>Remove Attendee?</h3><p>Registration will be removed permanently.</p><div class="confirm-actions"><button class="btn-ghost" onclick="closeModal('confirmModal')">Cancel</button><button class="btn-danger" onclick="confirmDeleteAt()">Remove</button></div></div></div>
+<div class="notif-panel" id="notifPanel"><div class="notif-header"><h3>Notifications</h3><button onclick="closeNotif()"><i class="fa-solid fa-xmark"></i></button></div><ul class="notif-list" id="notifList"></ul></div>
+<div class="overlay-bg" id="overlayBg" onclick="closeNotif()"></div>
+
+<script src="../js/app.js"></script>
+<script>
+let editAtId=null,deleteAtId=null;
+const ACOLORS=['#7c3aed','#db2777','#059669','#f59e0b','#0284c7','#dc2626'];
+
+function renderAt(data){
+  const ats=data||getAttendees();
+  document.getElementById('saTotal').textContent=ats.length;
+  document.getElementById('saConfirmed').textContent=ats.filter(a=>a.status==='confirmed').length;
+  document.getElementById('saPending').textContent=ats.filter(a=>a.status==='pending').length;
+  document.getElementById('saAttended').textContent=ats.filter(a=>a.status==='attended').length;
+  const tbody=document.getElementById('atBody');
+  if(!ats.length){tbody.innerHTML='<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text2)">No attendees found</td></tr>';return;}
+  tbody.innerHTML=ats.map((a,i)=>{
+    const ev=getEventById(a.event);
+    return `<tr>
+      <td><div class="attendee-row-name"><div class="attendee-avatar" style="background:${ACOLORS[i%ACOLORS.length]}22;color:${ACOLORS[i%ACOLORS.length]}">${a.name.charAt(0)}</div><span style="font-weight:700">${a.name}</span></div></td>
+      <td style="font-size:.8rem">${a.email}</td>
+      <td style="font-size:.8rem">${a.phone||'—'}</td>
+      <td style="font-size:.8rem">${ev?ev.name:'—'}</td>
+      <td><span style="font-family:monospace;font-size:.75rem;background:var(--accent-light);color:var(--accent);padding:2px 7px;border-radius:99px">${a.ticket||'—'}</span></td>
+      <td style="font-size:.8rem">${a.city||'—'}</td>
+      <td style="font-size:.75rem;color:var(--text2)">${a.joined||'—'}</td>
+      <td>${sBadge(a.status)}</td>
+      <td><div style="display:flex;gap:4px"><button class="btn-success" onclick="editAt('${a.id}')"><i class="fa-solid fa-pen"></i></button><button class="btn-danger" onclick="promptDeleteAt('${a.id}')"><i class="fa-solid fa-trash"></i></button></div></td>
+    </tr>`;}).join('');
+}
+
+function filterAt(q){
+  let data=getAttendees();
+  const sq=typeof q==='string'?q:(document.querySelector('.search-input')?.value||'');
+  const ev=document.getElementById('faEvent')?.value||'';
+  const st=document.getElementById('faStatus')?.value||'';
+  if(sq)data=data.filter(a=>a.name.toLowerCase().includes(sq.toLowerCase())||a.email.toLowerCase().includes(sq.toLowerCase()));
+  if(ev)data=data.filter(a=>a.event===ev);
+  if(st)data=data.filter(a=>a.status===st);
+  renderAt(data);
+}
+
+function populateEventFilter(){
+  const sel=document.getElementById('faEvent');if(!sel)return;
+  sel.innerHTML='<option value="">All Events</option>'+getEvents().map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+}
+
+function openAtModal(){
+  editAtId=null;document.getElementById('atModalTitle').textContent='Add Attendee';
+  ['atName','atEmail','atPhone','atCity'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('atStatus').value='pending';
+  populateEventSelect('atEvent');openModal('atModal');
+}
+
+function editAt(id){
+  const a=getAttendees().find(x=>x.id===id);if(!a)return;
+  editAtId=id;document.getElementById('atModalTitle').textContent='Edit Attendee';
+  populateEventSelect('atEvent');
+  document.getElementById('atName').value=a.name;document.getElementById('atEmail').value=a.email;
+  document.getElementById('atPhone').value=a.phone||'';document.getElementById('atCity').value=a.city||'';
+  document.getElementById('atEvent').value=a.event||'';document.getElementById('atStatus').value=a.status;
+  openModal('atModal');
+}
+
+function saveAt(){
+  const name=document.getElementById('atName').value.trim();if(!name){showToast('Name required','error');return;}
+  const ats=getAttendees();
+  const data={name,email:document.getElementById('atEmail').value,phone:document.getElementById('atPhone').value,city:document.getElementById('atCity').value,event:document.getElementById('atEvent').value,status:document.getElementById('atStatus').value};
+  if(editAtId){const idx=ats.findIndex(a=>a.id===editAtId);if(idx!==-1)ats[idx]={...ats[idx],...data};showToast('Attendee updated!');}
+  else{ats.push({id:genId('at'),ticket:'T-'+Date.now().toString().slice(-4),joined:fd(new Date()),...data});showToast('Attendee added!');addActivity(`${name} registered for event`);}
+  saveAttendees(ats);closeModal('atModal');renderAt();
+}
+
+function promptDeleteAt(id){deleteAtId=id;openModal('confirmModal');}
+function confirmDeleteAt(){
+  saveAttendees(getAttendees().filter(a=>a.id!==deleteAtId));
+  showToast('Removed','info');closeModal('confirmModal');deleteAtId=null;renderAt();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{populateEventFilter();renderAt();});
+</script>
+</body>
+</html>

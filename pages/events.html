@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Events — EventPro</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div class="logo-icon">🎪</div><div><div class="logo-text">EventPro</div><div class="logo-sub">Management Portal</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="../index.html" class="nav-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+    <a href="events.html" class="nav-item active"><i class="fa-solid fa-calendar-star"></i> Events</a>
+    <a href="attendees.html" class="nav-item"><i class="fa-solid fa-users"></i> Attendees</a>
+    <div class="nav-section">Details</div>
+    <a href="speakers.html" class="nav-item"><i class="fa-solid fa-microphone"></i> Speakers</a>
+    <a href="schedule.html" class="nav-item"><i class="fa-solid fa-clock"></i> Schedule</a>
+    <a href="venues.html" class="nav-item"><i class="fa-solid fa-location-dot"></i> Venues</a>
+    <div class="nav-section">System</div>
+    <a href="settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="sidebar-user"><div class="user-avatar" id="sidebarAvatar">A</div><div><div class="user-name" id="sidebarName">Admin</div><div class="user-role">Event Manager</div></div></div></div>
+</aside>
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="topbar-title">Events</div>
+    <div class="topbar-right">
+      <button class="btn-icon" onclick="openNotif()"><i class="fa-solid fa-bell"></i><span class="badge-notif" id="notifBadge">3</span></button>
+      <button class="btn-primary" onclick="openEventModal()"><i class="fa-solid fa-plus"></i> Create Event</button>
+    </div>
+  </header>
+  <main class="content">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon" style="background:var(--accent-light);color:var(--accent)"><i class="fa-solid fa-calendar-star"></i></div><div class="stat-info"><div class="stat-number" id="seTotal">0</div><div class="stat-label">Total Events</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--success-bg);color:var(--success)"><i class="fa-solid fa-calendar-check"></i></div><div class="stat-info"><div class="stat-number" id="seUpcoming">0</div><div class="stat-label">Upcoming</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--accent-light);color:var(--accent)"><i class="fa-solid fa-circle-play"></i></div><div class="stat-info"><div class="stat-number" id="seOngoing">0</div><div class="stat-label">Ongoing</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#f1f5f9;color:#475569"><i class="fa-solid fa-circle-check"></i></div><div class="stat-info"><div class="stat-number" id="seCompleted">0</div><div class="stat-label">Completed</div></div></div>
+    </div>
+    <div class="page-header">
+      <div><h1>All Events</h1><div class="page-subtitle">Create and manage events</div></div>
+      <div class="filters">
+        <input type="text" class="search-input" placeholder="Search event…" oninput="filterEvents(this.value)"/>
+        <select class="filter-select" id="feType" onchange="filterEvents()"><option value="">All Types</option></select>
+        <select class="filter-select" id="feStatus" onchange="filterEvents()"><option value="">All Status</option><option value="upcoming">Upcoming</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+      </div>
+    </div>
+    <div class="events-grid" id="eventsGrid"></div>
+  </main>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-left"><div class="modal-icon"><i class="fa-solid fa-calendar-star"></i></div><h3 id="evModalTitle">Create Event</h3></div>
+      <button class="close-btn" onclick="closeModal('eventModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Event Name *</label><input type="text" id="evName" placeholder="Event title"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Event Type</label><select id="evType"></select></div>
+        <div class="form-group"><label>Organizer</label><input type="text" id="evOrg" placeholder="Organizer name"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Start Date *</label><input type="date" id="evDate"/></div>
+        <div class="form-group"><label>End Date</label><input type="date" id="evEndDate"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Time</label><input type="time" id="evTime"/></div>
+        <div class="form-group"><label>Venue</label><select id="evVenue"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Capacity</label><input type="number" id="evCapacity" placeholder="Max attendees"/></div>
+        <div class="form-group"><label>Ticket Price (₹)</label><input type="number" id="evPrice" placeholder="0 = Free"/></div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="evDesc" rows="3" placeholder="Event description…"></textarea></div>
+      <div class="form-group"><label>Status</label>
+        <select id="evStatus"><option value="upcoming">Upcoming</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('eventModal')">Cancel</button><button class="btn-primary" onclick="saveEvent()">Save Event</button></div>
+  </div>
+</div>
+<div class="confirm-modal" id="confirmModal"><div class="confirm-box"><div class="c-icon">🗑️</div><h3>Delete Event?</h3><p>This event and all its data will be removed.</p><div class="confirm-actions"><button class="btn-ghost" onclick="closeModal('confirmModal')">Cancel</button><button class="btn-danger" onclick="confirmDelete()">Delete</button></div></div></div>
+<div class="notif-panel" id="notifPanel"><div class="notif-header"><h3>Notifications</h3><button onclick="closeNotif()"><i class="fa-solid fa-xmark"></i></button></div><ul class="notif-list" id="notifList"></ul></div>
+<div class="overlay-bg" id="overlayBg" onclick="closeNotif()"></div>
+
+<script src="../js/app.js"></script>
+<script>
+let editEvId=null,deleteEvId=null;
+
+function renderEvents(data){
+  const events=data||getEvents();
+  document.getElementById('seTotal').textContent=events.length;
+  document.getElementById('seUpcoming').textContent=events.filter(e=>e.status==='upcoming').length;
+  document.getElementById('seOngoing').textContent=events.filter(e=>e.status==='ongoing').length;
+  document.getElementById('seCompleted').textContent=events.filter(e=>e.status==='completed').length;
+  const grid=document.getElementById('eventsGrid');
+  if(!events.length){grid.innerHTML='<p style="color:var(--text2);grid-column:1/-1;text-align:center;padding:40px">No events found</p>';return;}
+  grid.innerHTML=events.map(e=>{
+    const col=TYPE_COLORS[e.type]||'#7c3aed';
+    const pct=Math.min(100,Math.round((e.registered/e.capacity)*100));
+    const venue=getVenueById(e.venue);
+    return `<div class="event-card">
+      <div class="event-banner" style="background:${col}18">
+        <span style="font-size:3rem">${TYPE_EMOJIS[e.type]||'📅'}</span>
+        <span class="event-type-badge" style="background:${col}">${e.type}</span>
+        <div style="position:absolute;top:10px;right:10px;display:flex;gap:4px">
+          <button onclick="editEvent('${e.id}')" style="background:rgba(255,255,255,.9);border:none;border-radius:6px;width:26px;height:26px;cursor:pointer;display:grid;place-items:center;font-size:.72rem;color:#333"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="promptDelete('${e.id}')" style="background:rgba(255,255,255,.9);border:none;border-radius:6px;width:26px;height:26px;cursor:pointer;display:grid;place-items:center;font-size:.72rem;color:var(--danger)"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+      <div class="event-body">
+        <div class="event-name">${e.name}</div>
+        <div class="event-meta">
+          <span><i class="fa-solid fa-calendar"></i>${e.date}${e.endDate&&e.endDate!==e.date?' → '+e.endDate:''}</span>
+          <span><i class="fa-solid fa-clock"></i>${e.time||'—'}</span>
+          ${venue?`<span><i class="fa-solid fa-location-dot"></i>${venue.name}, ${venue.city}</span>`:''}
+          ${e.price>0?`<span><i class="fa-solid fa-ticket"></i>${fmt(e.price)}</span>`:'<span><i class="fa-solid fa-ticket"></i>Free</span>'}
+        </div>
+        <div class="event-footer">
+          <div>
+            <div class="event-capacity">${e.registered}/${e.capacity} <span style="color:var(--text2);font-weight:400">registered</span></div>
+            <div class="cap-bar"><div class="cap-fill" style="width:${pct}%;background:${pct>90?'var(--danger)':col}"></div></div>
+          </div>
+          ${sBadge(e.status)}
+        </div>
+      </div>
+    </div>`;}).join('');
+}
+
+function filterEvents(q){
+  let data=getEvents();
+  const sq=typeof q==='string'?q:(document.querySelector('.search-input')?.value||'');
+  const type=document.getElementById('feType')?.value||'';
+  const st=document.getElementById('feStatus')?.value||'';
+  if(sq)data=data.filter(e=>e.name.toLowerCase().includes(sq.toLowerCase()));
+  if(type)data=data.filter(e=>e.type===type);
+  if(st)data=data.filter(e=>e.status===st);
+  renderEvents(data);
+}
+
+function populateTypeFilter(){
+  const sel=document.getElementById('feType');if(!sel)return;
+  sel.innerHTML='<option value="">All Types</option>'+EVENT_TYPES.map(t=>`<option value="${t}">${TYPE_EMOJIS[t]} ${t}</option>`).join('');
+  const sel2=document.getElementById('evType');if(!sel2)return;
+  sel2.innerHTML=EVENT_TYPES.map(t=>`<option value="${t}">${TYPE_EMOJIS[t]} ${t}</option>`).join('');
+}
+
+function openEventModal(){
+  editEvId=null;document.getElementById('evModalTitle').textContent='Create Event';
+  ['evName','evOrg','evDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('evDate').value=fd(new Date());
+  document.getElementById('evEndDate').value=fd(new Date());
+  document.getElementById('evCapacity').value='';document.getElementById('evPrice').value='0';
+  document.getElementById('evStatus').value='upcoming';document.getElementById('evTime').value='';
+  populateTypeFilter();populateVenueSelect('evVenue');openModal('eventModal');
+}
+
+function editEvent(id){
+  const e=getEvents().find(x=>x.id===id);if(!e)return;
+  editEvId=id;document.getElementById('evModalTitle').textContent='Edit Event';
+  populateTypeFilter();populateVenueSelect('evVenue');
+  document.getElementById('evName').value=e.name;document.getElementById('evOrg').value=e.organizer||'';
+  document.getElementById('evType').value=e.type;document.getElementById('evDate').value=e.date;
+  document.getElementById('evEndDate').value=e.endDate||e.date;document.getElementById('evTime').value=e.time||'';
+  document.getElementById('evVenue').value=e.venue||'';document.getElementById('evCapacity').value=e.capacity;
+  document.getElementById('evPrice').value=e.price||0;document.getElementById('evDesc').value=e.desc||'';
+  document.getElementById('evStatus').value=e.status;openModal('eventModal');
+}
+
+function saveEvent(){
+  const name=document.getElementById('evName').value.trim();if(!name){showToast('Event name required','error');return;}
+  const events=getEvents();
+  const data={name,type:document.getElementById('evType').value,organizer:document.getElementById('evOrg').value,date:document.getElementById('evDate').value,endDate:document.getElementById('evEndDate').value,time:document.getElementById('evTime').value,venue:document.getElementById('evVenue').value,capacity:Number(document.getElementById('evCapacity').value)||100,price:Number(document.getElementById('evPrice').value)||0,desc:document.getElementById('evDesc').value,status:document.getElementById('evStatus').value};
+  if(editEvId){const idx=events.findIndex(e=>e.id===editEvId);if(idx!==-1)events[idx]={...events[idx],...data};showToast('Event updated!');}
+  else{events.push({id:genId('ev'),registered:0,...data});showToast('Event created!');addActivity(`New event "${name}" created`);}
+  saveEvents(events);closeModal('eventModal');renderEvents();
+}
+
+function promptDelete(id){deleteEvId=id;openModal('confirmModal');}
+function confirmDelete(){
+  saveEvents(getEvents().filter(e=>e.id!==deleteEvId));
+  showToast('Event deleted','info');closeModal('confirmModal');deleteEvId=null;renderEvents();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{populateTypeFilter();renderEvents();});
+</script>
+</body>
+</html>

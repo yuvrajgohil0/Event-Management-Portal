@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Venues — EventPro</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div class="logo-icon">🎪</div><div><div class="logo-text">EventPro</div><div class="logo-sub">Management Portal</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="../index.html" class="nav-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+    <a href="events.html" class="nav-item"><i class="fa-solid fa-calendar-star"></i> Events</a>
+    <a href="attendees.html" class="nav-item"><i class="fa-solid fa-users"></i> Attendees</a>
+    <div class="nav-section">Details</div>
+    <a href="speakers.html" class="nav-item"><i class="fa-solid fa-microphone"></i> Speakers</a>
+    <a href="schedule.html" class="nav-item"><i class="fa-solid fa-clock"></i> Schedule</a>
+    <a href="venues.html" class="nav-item active"><i class="fa-solid fa-location-dot"></i> Venues</a>
+    <div class="nav-section">System</div>
+    <a href="settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="sidebar-user"><div class="user-avatar" id="sidebarAvatar">A</div><div><div class="user-name" id="sidebarName">Admin</div><div class="user-role">Event Manager</div></div></div></div>
+</aside>
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="topbar-title">Venues</div>
+    <div class="topbar-right">
+      <button class="btn-icon" onclick="openNotif()"><i class="fa-solid fa-bell"></i><span class="badge-notif" id="notifBadge">3</span></button>
+      <button class="btn-primary" onclick="openVnModal()"><i class="fa-solid fa-plus"></i> Add Venue</button>
+    </div>
+  </header>
+  <main class="content">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon" style="background:var(--accent-light);color:var(--accent)"><i class="fa-solid fa-building"></i></div><div class="stat-info"><div class="stat-number" id="svTotal">0</div><div class="stat-label">Total Venues</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--success-bg);color:var(--success)"><i class="fa-solid fa-circle-check"></i></div><div class="stat-info"><div class="stat-number" id="svAvailable">0</div><div class="stat-label">Available</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--pink-light);color:var(--pink)"><i class="fa-solid fa-calendar-check"></i></div><div class="stat-info"><div class="stat-number" id="svBooked">0</div><div class="stat-label">Booked</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:var(--gold-light);color:var(--gold)"><i class="fa-solid fa-people-group"></i></div><div class="stat-info"><div class="stat-number" id="svCapacity">0</div><div class="stat-label">Total Capacity</div></div></div>
+    </div>
+    <div class="page-header"><div><h1>Venues</h1><div class="page-subtitle">Manage event venues and halls</div></div><input type="text" class="search-input" placeholder="Search venue…" oninput="filterVn(this.value)"/></div>
+    <div class="venue-grid" id="venueGrid"></div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="vnModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-header-left"><div class="modal-icon"><i class="fa-solid fa-location-dot"></i></div><h3 id="vnModalTitle">Add Venue</h3></div><button class="close-btn" onclick="closeModal('vnModal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label>Venue Name *</label><input type="text" id="vnName" placeholder="Venue name"/></div><div class="form-group"><label>Emoji Icon</label><input type="text" id="vnEmoji" placeholder="🏛️" maxlength="2"/></div></div>
+      <div class="form-row"><div class="form-group"><label>City</label><input type="text" id="vnCity" placeholder="City"/></div><div class="form-group"><label>Capacity</label><input type="number" id="vnCapacity" placeholder="Max people"/></div></div>
+      <div class="form-group"><label>Full Address</label><input type="text" id="vnAddress" placeholder="Street, City - PIN"/></div>
+      <div class="form-row"><div class="form-group"><label>Venue Type</label><input type="text" id="vnType" placeholder="e.g. Conference Hall"/></div><div class="form-group"><label>Status</label><select id="vnStatus"><option value="available">Available</option><option value="booked">Booked</option><option value="maintenance">Maintenance</option></select></div></div>
+      <div class="form-group"><label>Amenities</label><input type="text" id="vnAmenities" placeholder="WiFi, Parking, Stage…"/></div>
+    </div>
+    <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('vnModal')">Cancel</button><button class="btn-primary" onclick="saveVn()">Save Venue</button></div>
+  </div>
+</div>
+<div class="confirm-modal" id="confirmModal"><div class="confirm-box"><div class="c-icon">🗑️</div><h3>Remove Venue?</h3><p>Venue will be permanently removed.</p><div class="confirm-actions"><button class="btn-ghost" onclick="closeModal('confirmModal')">Cancel</button><button class="btn-danger" onclick="confirmDeleteVn()">Remove</button></div></div></div>
+<div class="notif-panel" id="notifPanel"><div class="notif-header"><h3>Notifications</h3><button onclick="closeNotif()"><i class="fa-solid fa-xmark"></i></button></div><ul class="notif-list" id="notifList"></ul></div>
+<div class="overlay-bg" id="overlayBg" onclick="closeNotif()"></div>
+
+<script src="../js/app.js"></script>
+<script>
+let editVnId=null,deleteVnId=null;
+
+function renderVn(data){
+  const venues=data||getVenues();
+  document.getElementById('svTotal').textContent=venues.length;
+  document.getElementById('svAvailable').textContent=venues.filter(v=>v.status==='available').length;
+  document.getElementById('svBooked').textContent=venues.filter(v=>v.status==='booked').length;
+  document.getElementById('svCapacity').textContent=venues.reduce((s,v)=>s+Number(v.capacity||0),0).toLocaleString();
+  const grid=document.getElementById('venueGrid');
+  if(!venues.length){grid.innerHTML='<p style="color:var(--text2);grid-column:1/-1;text-align:center;padding:40px">No venues found</p>';return;}
+  grid.innerHTML=venues.map(v=>`
+    <div class="venue-card">
+      <div class="venue-icon">${v.emoji||'🏛️'}</div>
+      <div class="venue-name">${v.name}</div>
+      <div style="margin-bottom:8px">${sBadge(v.status)}</div>
+      <div class="venue-details">
+        <div><i class="fa-solid fa-location-dot" style="margin-right:4px;color:var(--accent)"></i>${v.address||v.city}</div>
+        <div><i class="fa-solid fa-building" style="margin-right:4px;color:var(--accent)"></i>${v.type}</div>
+        <div><i class="fa-solid fa-people-group" style="margin-right:4px;color:var(--accent)"></i>Capacity: ${Number(v.capacity||0).toLocaleString()}</div>
+        ${v.amenities?`<div><i class="fa-solid fa-star" style="margin-right:4px;color:var(--gold)"></i>${v.amenities}</div>`:''}
+      </div>
+      <div style="display:flex;gap:6px;margin-top:14px">
+        <button class="btn-ghost" style="flex:1;padding:7px;font-size:.78rem" onclick="editVn('${v.id}')"><i class="fa-solid fa-pen"></i> Edit</button>
+        <button class="btn-danger" onclick="promptDeleteVn('${v.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function filterVn(q){renderVn(getVenues().filter(v=>v.name.toLowerCase().includes(q.toLowerCase())||v.city.toLowerCase().includes(q.toLowerCase())));}
+
+function openVnModal(){
+  editVnId=null;document.getElementById('vnModalTitle').textContent='Add Venue';
+  ['vnName','vnEmoji','vnCity','vnCapacity','vnAddress','vnType','vnAmenities'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('vnStatus').value='available';openModal('vnModal');
+}
+
+function editVn(id){
+  const v=getVenues().find(x=>x.id===id);if(!v)return;
+  editVnId=id;document.getElementById('vnModalTitle').textContent='Edit Venue';
+  document.getElementById('vnName').value=v.name;document.getElementById('vnEmoji').value=v.emoji||'';
+  document.getElementById('vnCity').value=v.city;document.getElementById('vnCapacity').value=v.capacity;
+  document.getElementById('vnAddress').value=v.address||'';document.getElementById('vnType').value=v.type||'';
+  document.getElementById('vnStatus').value=v.status;document.getElementById('vnAmenities').value=v.amenities||'';
+  openModal('vnModal');
+}
+
+function saveVn(){
+  const name=document.getElementById('vnName').value.trim();if(!name){showToast('Name required','error');return;}
+  const venues=getVenues();
+  const data={name,emoji:document.getElementById('vnEmoji').value||'🏛️',city:document.getElementById('vnCity').value,capacity:Number(document.getElementById('vnCapacity').value)||0,address:document.getElementById('vnAddress').value,type:document.getElementById('vnType').value,status:document.getElementById('vnStatus').value,amenities:document.getElementById('vnAmenities').value};
+  if(editVnId){const idx=venues.findIndex(v=>v.id===editVnId);if(idx!==-1)venues[idx]={...venues[idx],...data};showToast('Venue updated!');}
+  else{venues.push({id:genId('v'),...data});showToast('Venue added!');}
+  saveVenues(venues);closeModal('vnModal');renderVn();
+}
+
+function promptDeleteVn(id){deleteVnId=id;openModal('confirmModal');}
+function confirmDeleteVn(){saveVenues(getVenues().filter(v=>v.id!==deleteVnId));showToast('Removed','info');closeModal('confirmModal');deleteVnId=null;renderVn();}
+
+document.addEventListener('DOMContentLoaded',renderVn);
+</script>
+</body>
+</html>
